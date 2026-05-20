@@ -1,0 +1,25 @@
+{
+  "name": "safehood-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SafeHood-Team/safehood-api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SafeHood-Team/safehood-api/issues"
+  },
+  "homepage": "https://github.com/SafeHood-Team/safehood-api#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
