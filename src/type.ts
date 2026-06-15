@@ -1,0 +1,36 @@
+export type UserRole = "habitant" | "moderateur";
+
+export type AlertStatus = "nouvelle" | "en_cours" | "cloturee" | "rejetee";
+
+export type Neighborhood = {
+  id: number;
+  name: string;
+  city: string;
+  zipCode: string;
+};
+
+export type AlertType = {
+  id: number;
+  label: string;
+  defaultSeverity: number;
+  icon: string;
+};
+
+export type User = {
+  id: number;
+  email: string;
+  password: string;
+  username: string;
+  role: UserRole;
+  neighborhoodId: number;
+};
+
+export type Alert = {
+  id: number;
+  description: string;
+  status: AlertStatus;
+  createdAt: Date;
+  userId: number;
+  alertTypeId: number;
+  neighborhoodId: number;
+};
