@@ -22,7 +22,7 @@ export const findByEmail = async (email: string): Promise<User | null> => {
 }
 
 
-type CreateUserData = {
+export type CreateUserData = {
   email: string;
   password: string;
   username: string;
