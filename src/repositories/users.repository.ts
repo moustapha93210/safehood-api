@@ -13,7 +13,8 @@ export const findByEmail = async (email: string): Promise<User | null> => {
     //console.log(result);
     const rows = result[0];
 
-    if(rows[0]) {
+    if(rows[0])
+    {
         //console.log(rows[0]);
         //console.log(rows);
         return rows[0] as User; 
