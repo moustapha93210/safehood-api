@@ -16,16 +16,16 @@ export const create = async (data: CreateAlertData): Promise<Alert> => {
     const pool = getDB();
 
     const insertResult = await pool.query<ResultSetHeader>("INSERT INTO alerts (description, userId, alertTypeId, neighborhoodId) VALUES (?, ?, ?, ?)", [data.description, data.userId, data.alertTypeId, data.neighborhoodId]);
-    console.log("insertResult:", insertResult);
+    //console.log("insertResult:", insertResult);
 
     const insertId = insertResult[0].insertId;
-    console.log("insertId:", insertId);
+    //console.log("insertId:", insertId);
 
     const selectResult = await pool.query<RowDataPacket[]>("SELECT * FROM alerts WHERE id = ?", [insertId]);
-    console.log("selectResult:", selectResult);
+    //console.log("selectResult:", selectResult);
 
     const rows = selectResult[0];
-    console.log("rows:", rows);
+    //console.log("rows:", rows);
 
     if(!rows[0])
     {
@@ -41,7 +41,7 @@ export const create = async (data: CreateAlertData): Promise<Alert> => {
         alertTypeId: rows[0].alertTypeId,
         neighborhoodId: rows[0].neighborhoodId
     }
-    console.log("newAlertCreated:", newAlertCreated);
+    //console.log("newAlertCreated:", newAlertCreated);
 
     return newAlertCreated;
 
