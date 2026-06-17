@@ -1,3 +1,7 @@
+import type { Request } from "express";
+
+
+
 export type UserRole = "habitant" | "moderateur";
 
 export type AlertStatus = "nouvelle" | "en_cours" | "cloturee" | "rejetee";
@@ -33,4 +37,12 @@ export type Alert = {
   userId: number;
   alertTypeId: number;
   neighborhoodId: number;
+};
+
+
+export type AuthRequest = Request & {
+  user?: {
+    id: number;
+    role: UserRole;
+  };
 };
