@@ -11,7 +11,7 @@ router.post("/register", register);
 // Créer un handler pour les requêtes entrantes POST sur /login
 router.post("/login", login);
 
-
+// Créer un handler pour les requêtes entrantes GET sur /me
 router.get("/me", authenticate, me);
 
 

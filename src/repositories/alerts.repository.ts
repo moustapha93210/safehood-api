@@ -9,7 +9,7 @@ export type CreateAlertData = {
     userId: number;
     alertTypeId: number;
     neighborhoodId: number;
-}
+};
 
 export const create = async (data: CreateAlertData): Promise<Alert> => {
 
@@ -44,6 +44,41 @@ export const create = async (data: CreateAlertData): Promise<Alert> => {
     //console.log("newAlertCreated:", newAlertCreated);
 
     return newAlertCreated;
+
+};
+
+
+export const findAllAlerts = async (): Promise<Alert[]> => {
+
+    const pool = getDB();
+
+    const selectResult = await pool.query<RowDataPacket[]>("SELECT * FROM alerts");
+    //console.log("selectResult:", selectResult);
+
+    const rows = selectResult[0];
+    //console.log("rows:", rows);
+    //console.log("selectResult[0]:", selectResult[0]);
+
+
+    return rows as Alert[];
+};
+
+
+export const findAlertById = async(id: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+
+    const result = await pool.query<RowDataPacket[]>("SELECT * FROM alerts WHERE id = ?", [id]);
+
+
+    const rows = result[0];
+
+    if(rows[0])
+    {
+        return rows[0] as Alert;
+    }
+    return null;
 
 };
 

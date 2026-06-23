@@ -68,7 +68,7 @@ export const register = async (req: Request, res: Response) => {
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-}
+};
 
 
 export const login = async (req: Request, res: Response) => {
@@ -169,4 +169,4 @@ export const me = async (req: Request, res: Response) => {
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-}
+};

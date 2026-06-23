@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { type CreateAlertInput, createAlertSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
-import { type CreateAlertData, create } from "../repositories/alerts.repository.ts";
+import { type CreateAlertData, create, findAllAlerts, findAlertById } from "../repositories/alerts.repository.ts";
 
 
 
@@ -58,4 +58,62 @@ export const createAlert = async (req: Request, res: Response) => {
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-}
+};
+
+
+export const getAlerts = async (req: Request, res: Response) => {
+
+    try {
+
+        // Récuperer toutes les alertes
+        const alerts = await findAllAlerts();
+
+
+        // Envoie d'une réponse HTTP 200
+        const response = res.status(200).json({ alerts: alerts });
+
+        return response;
+
+
+    } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+export const getAlertById = async (req: Request, res: Response) => {
+
+    try {
+
+        const idRecuperated = req.params.id;
+
+        // Conversion en Number
+        const alertId = Number(idRecuperated);
+
+        if(Number.isNaN(alertId) || !Number.isInteger(alertId) || alertId < 1)
+        {
+            return res.status(400).json({ message: "Invalid alert id" });
+        }
+
+
+        const alert = await findAlertById(alertId);
+
+        if(!alert)
+        {
+            return res.status(404).json({ message: "Alert not Found" });
+        }
+
+
+        const response = res.status(200).json({ alert });
+
+
+        return response;
+        
+    } catch(error) {
+        
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
