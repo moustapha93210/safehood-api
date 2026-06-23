@@ -1,6 +1,6 @@
 import { getDB } from "../db.ts";
 import { type RowDataPacket, type ResultSetHeader } from "mysql2";
-import type { Alert } from "../type.ts";
+import type { Alert, AlertStatus } from "../type.ts";
 
 
 
@@ -81,4 +81,17 @@ export const findAlertById = async(id: number): Promise<Alert | null> => {
     return null;
 
 };
+
+
+export const updateAlertStatus = async(id: number, status: AlertStatus): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>("UPDATE alerts SET status = ? WHERE id = ?", [status, id]);
+
+    const updatedAlert = await findAlertById(id);
+
+
+    return updatedAlert;
+}
 

@@ -9,3 +9,11 @@ export const createAlertSchema = z.object ({
 });
 
 export type CreateAlertInput = z.infer<typeof createAlertSchema>;
+
+
+
+export const updateAlertStatusSchema = z.object({
+    status: z.enum(["nouvelle", "en_cours", "cloturee", "rejetee"])
+});
+
+export type UpdateAlertStatus = z.infer<typeof updateAlertStatusSchema>;
