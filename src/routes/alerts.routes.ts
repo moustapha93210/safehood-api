@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { createAlert, getAlerts, getAlertById, patchAlertStatus } from "../controllers/alerts.controller.ts";
-import { authenticate } from "../middlewares/auth.middleware.ts";
+import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById } from "../controllers/alerts.controller.ts";
+import { authenticate, requireModerator } from "../middlewares/auth.middleware.ts";
 
 
 const router = Router();
@@ -15,8 +15,10 @@ router.get("/", authenticate, getAlerts);
 router.get("/:id", authenticate, getAlertById);
 
 // Créer un handler pour les requêtes entrantes PATCH sur /:id
-router.patch("/:id", authenticate, patchAlertStatus);
+router.patch("/:id", authenticate, requireModerator, patchAlertStatus);
 
+// Créer un handler pour les requêtes entrantes DELETE sur /:id
+router.delete("/:id", authenticate, requireModerator, deleteAlertById);
 
 
 

@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
-import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus } from "../repositories/alerts.repository.ts";
+import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert } from "../repositories/alerts.repository.ts";
 
 
 
@@ -98,11 +98,12 @@ export const getAlertById = async (req: Request, res: Response) => {
         }
 
 
+        // Vérification si l'alerte existe
         const alert = await findAlertById(alertId);
 
         if(!alert)
         {
-            return res.status(404).json({ message: "Alert not Found" });
+            return res.status(404).json({ message: "Alert not found" });
         }
 
 
@@ -150,7 +151,7 @@ export const patchAlertStatus = async (req: Request, res: Response) => {
 
         if(!existingAlert)
         {
-            return res.status(404).json({ message:  "Alert not Found"});
+            return res.status(404).json({ message:  "Alert not found"});
         }
 
 
@@ -159,6 +160,7 @@ export const patchAlertStatus = async (req: Request, res: Response) => {
 
 
 
+        // Envoie de la réponse Http
         const response = res.status(200).json({ alert: patchedAlert });
 
 
@@ -171,4 +173,45 @@ export const patchAlertStatus = async (req: Request, res: Response) => {
         return res.status(500).json({ message: "Internal server error" });
     }
 
+};
+
+
+export const deleteAlertById = async (req: Request, res: Response) => {
+
+    try {
+
+        // Validation de l'id de l'URL
+        const idRecuperated = req.params.id;
+        const alertId = Number(idRecuperated);
+
+        if(Number.isNaN(alertId) || !Number.isInteger(alertId) || alertId < 1)
+        {
+            return res.status(400).json({ message: "Invalid alert id" });
+        }
+
+
+        // Vérification si l'alerte existe
+        const existingAlert = await findAlertById(alertId);
+
+        if(!existingAlert)
+        {
+            return res.status(404).json({ message: "Alert not found" });
+        }
+
+
+        // Suppresion de l'alerte
+        await deleteAlert(alertId);
+
+
+        // Envoie de la réponse Http
+        const response = res.status(200).json({ message: "Alert deleted" });
+        // const response = res.status(204).send(); // convention REST
+
+        return response;
+        
+    } catch (error) {
+        
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
 };

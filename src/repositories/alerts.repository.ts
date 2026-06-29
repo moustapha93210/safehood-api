@@ -83,7 +83,7 @@ export const findAlertById = async(id: number): Promise<Alert | null> => {
 };
 
 
-export const updateAlertStatus = async(id: number, status: AlertStatus): Promise<Alert | null> => {
+export const updateAlertStatus = async (id: number, status: AlertStatus): Promise<Alert | null> => {
 
     const pool = getDB();
 
@@ -93,5 +93,16 @@ export const updateAlertStatus = async(id: number, status: AlertStatus): Promise
 
 
     return updatedAlert;
-}
+};
+
+
+export const deleteAlert = async (id: number): Promise<void> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>("DELETE FROM alerts WHERE id = ?", [id]);
+
+    
+
+};
 

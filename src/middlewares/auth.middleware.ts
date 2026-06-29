@@ -56,3 +56,22 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
          return res.status(401).json({ message: "Invalid token" });
     }
 };
+
+
+export const requireModerator = async (req: Request, res: Response, next: NextFunction) => {
+
+    const connectedUser = (req as AuthRequest).user;
+
+    if(!connectedUser)
+    {
+        return res.status(401).json({ message: "Unauthorized" });
+    }
+
+
+    if(connectedUser.role !== "moderateur")
+    {
+        return res.status(403).json({ message: "Moderator access required" });
+    }
+
+    next();
+};
