@@ -14,3 +14,22 @@ export const findAllNeighborhoods = async (): Promise<Neighborhood[]> => {
 
     return rows as Neighborhood[];
 };
+
+
+export const findNeighborhoodById = async(id: number): Promise<Neighborhood | null> => {
+
+    const pool = getDB();
+
+
+    const result = await pool.query<RowDataPacket[]>("SELECT * FROM neighborhoods WHERE id = ?", [id]);
+
+
+    const rows = result[0];
+
+    if(rows[0])
+    {
+        return rows[0] as Neighborhood;
+    }
+    return null;
+
+};

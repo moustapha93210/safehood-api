@@ -3,6 +3,10 @@ import { z } from "zod";
 import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
 import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert } from "../repositories/alerts.repository.ts";
+import { findNeighborhoodById } from "../repositories/neighborhoods.repository.ts";
+import { findAlertTypeById } from "../repositories/alert-types.repository.ts";
+
+
 
 
 
@@ -35,6 +39,22 @@ export const createAlert = async (req: Request, res: Response) => {
         if(!connectedUser)
         {
             return res.status(401).json({ message : "Unauthorized" });
+        }
+
+
+        const existingNeighborhood = await findNeighborhoodById(alertRecuperated.neighborhoodId);
+
+        if(!existingNeighborhood)
+        {
+            return res.status(400).json({ message: "Neighborhood not found" });
+        }
+
+
+        const existingAlertType = await findAlertTypeById(alertRecuperated.alertTypeId);
+
+        if(!existingAlertType)
+        {
+            return res.status(400).json({ message: "Alert type not found" });
         }
 
 

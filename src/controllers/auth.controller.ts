@@ -5,6 +5,9 @@ import { findByEmail, create, type CreateUserData } from "../repositories/users.
 import argon2 from "argon2";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import type { AuthRequest } from "../type.ts";
+import { findNeighborhoodById } from "../repositories/neighborhoods.repository.ts";
+
+
 
 
 export const register = async (req: Request, res: Response) => {
@@ -34,6 +37,15 @@ export const register = async (req: Request, res: Response) => {
         if(existingUser)
         {
             return res.status(409).json({ message: "Email already used" });
+        }
+
+
+        // Vérification que le quartier existe (évite un 500 sur FK inexistante)
+        const existingNeighborhood = await findNeighborhoodById(registerRecuperated.neighborhoodId);
+
+        if(!existingNeighborhood)
+        {
+            return res.status(400).json({ message: "Neighborhood not found" });
         }
 
 
