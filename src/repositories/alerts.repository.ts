@@ -1,0 +1,108 @@
+import { getDB } from "../db.ts";
+import { type RowDataPacket, type ResultSetHeader } from "mysql2";
+import type { Alert, AlertStatus } from "../type.ts";
+
+
+
+export type CreateAlertData = {
+    description: string;
+    userId: number;
+    alertTypeId: number;
+    neighborhoodId: number;
+};
+
+export const create = async (data: CreateAlertData): Promise<Alert> => {
+
+    const pool = getDB();
+
+    const insertResult = await pool.query<ResultSetHeader>("INSERT INTO alerts (description, userId, alertTypeId, neighborhoodId) VALUES (?, ?, ?, ?)", [data.description, data.userId, data.alertTypeId, data.neighborhoodId]);
+    //console.log("insertResult:", insertResult);
+
+    const insertId = insertResult[0].insertId;
+    //console.log("insertId:", insertId);
+
+    const selectResult = await pool.query<RowDataPacket[]>("SELECT * FROM alerts WHERE id = ?", [insertId]);
+    //console.log("selectResult:", selectResult);
+
+    const rows = selectResult[0];
+    //console.log("rows:", rows);
+
+    if(!rows[0])
+    {
+        throw new Error("Alert created but not found");
+    }
+
+    const newAlertCreated: Alert = {
+        id: insertId,
+        description: rows[0].description,
+        status: rows[0].status,
+        createdAt: rows[0].createdAt,
+        userId: rows[0].userId,
+        alertTypeId: rows[0].alertTypeId,
+        neighborhoodId: rows[0].neighborhoodId
+    }
+    //console.log("newAlertCreated:", newAlertCreated);
+
+    return newAlertCreated;
+
+};
+
+
+export const findAllAlerts = async (): Promise<Alert[]> => {
+
+    const pool = getDB();
+
+    const selectResult = await pool.query<RowDataPacket[]>("SELECT * FROM alerts");
+    //console.log("selectResult:", selectResult);
+
+    const rows = selectResult[0];
+    //console.log("rows:", rows);
+    //console.log("selectResult[0]:", selectResult[0]);
+
+
+    return rows as Alert[];
+};
+
+
+export const findAlertById = async(id: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+
+    const result = await pool.query<RowDataPacket[]>("SELECT * FROM alerts WHERE id = ?", [id]);
+
+
+    const rows = result[0];
+
+    if(rows[0])
+    {
+        return rows[0] as Alert;
+    }
+    return null;
+
+};
+
+
+export const updateAlertStatus = async (id: number, status: AlertStatus): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>("UPDATE alerts SET status = ? WHERE id = ?", [status, id]);
+
+    const updatedAlert = await findAlertById(id);
+
+
+    return updatedAlert;
+};
+
+
+export const deleteAlert = async (id: number): Promise<void> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>("DELETE FROM alerts WHERE id = ?", [id]);
+
+    
+
+};
+
