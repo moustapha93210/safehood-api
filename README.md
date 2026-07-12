@@ -231,4 +231,4 @@ L'API utilise les codes HTTP standards :
 | 500 | Erreur interne du serveur |
 
 
-### Pour le déploiment en production, voir `DEPLOYMENT.md`
+Pour le déploiement en production, voir [DEPLOYMENT.md](./DEPLOYMENT.md).
