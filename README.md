@@ -169,3 +169,63 @@ La liste publique des quartiers peut également être testée avec :
 ```bash
 curl -i http://localhost:3000/neighborhoods
 ```
+## Routes de l'API
+
+L'API est organisée autour de cinq groupes de routes. Les niveaux d'accès sont les suivants :
+
+- **Public** : accessible sans authentification.
+- **Connecté** : nécessite un token JWT valide dans l'en-tête `Authorization: Bearer <token>`.
+- **Modérateur** : nécessite un token JWT valide appartenant à un utilisateur ayant le rôle `moderateur`.
+
+Le token JWT s'obtient via la route `POST /auth/login`.
+
+### Vérification (`/ping`)
+
+| Méthode | Chemin | Description | Accès |
+|---------|--------|-------------|-------|
+| GET | `/ping` | Vérifier que l'API répond | Public |
+
+### Authentification (`/auth`)
+
+| Méthode | Chemin | Description | Accès |
+|---------|--------|-------------|-------|
+| POST | `/auth/register` | Créer un compte habitant | Public |
+| POST | `/auth/login` | Se connecter, retourne un token JWT | Public |
+| GET | `/auth/me` | Informations de l'utilisateur connecté | Connecté |
+
+### Alertes (`/alerts`)
+
+| Méthode | Chemin | Description | Accès |
+|---------|--------|-------------|-------|
+| POST | `/alerts` | Créer une alerte | Connecté |
+| GET | `/alerts` | Lister toutes les alertes | Connecté |
+| GET | `/alerts/:id` | Consulter une alerte précise | Connecté |
+| PATCH | `/alerts/:id` | Modifier le statut d'une alerte | Modérateur |
+| DELETE | `/alerts/:id` | Supprimer une alerte | Modérateur |
+
+### Quartiers (`/neighborhoods`)
+
+| Méthode | Chemin | Description | Accès |
+|---------|--------|-------------|-------|
+| GET | `/neighborhoods` | Lister les quartiers | Public |
+
+### Types d'alertes (`/alert-types`)
+
+| Méthode | Chemin | Description | Accès |
+|---------|--------|-------------|-------|
+| GET | `/alert-types` | Lister les types d'alertes | Connecté |
+
+### Codes de réponse HTTP
+
+L'API utilise les codes HTTP standards :
+
+| Code | Signification |
+|------|---------------|
+| 200 | Requête traitée avec succès |
+| 201 | Ressource créée avec succès |
+| 400 | Requête invalide (données mal formées ou référence inexistante) |
+| 401 | Non authentifié (token absent ou invalide) |
+| 403 | Authentifié mais non autorisé (rôle insuffisant) |
+| 404 | Ressource introuvable |
+| 409 | Conflit (par exemple, email déjà utilisé) |
+| 500 | Erreur interne du serveur |
