@@ -229,3 +229,6 @@ L'API utilise les codes HTTP standards :
 | 404 | Ressource introuvable |
 | 409 | Conflit (par exemple, email déjà utilisé) |
 | 500 | Erreur interne du serveur |
+
+
+### Pour le déploiment en production, voir `DEPLOYMENT.md`
