@@ -39,7 +39,8 @@ export const create = async (data: CreateAlertData): Promise<Alert> => {
         createdAt: rows[0].createdAt,
         userId: rows[0].userId,
         alertTypeId: rows[0].alertTypeId,
-        neighborhoodId: rows[0].neighborhoodId
+        neighborhoodId: rows[0].neighborhoodId,
+        assignedVolunteerId: rows[0].assignedVolunteerId
     }
     //console.log("newAlertCreated:", newAlertCreated);
 
@@ -96,13 +97,42 @@ export const updateAlertStatus = async (id: number, status: AlertStatus): Promis
 };
 
 
+export const assignVolunteerToAlert = async (id: number, volunteerId: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        "UPDATE alerts SET status = 'assignee', assignedVolunteerId = ? WHERE id = ?",
+        [volunteerId, id]
+    );
+
+    const updatedAlert = await findAlertById(id);
+
+    return updatedAlert;
+};
+
+
+export const markAlertCompleted = async (id: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        "UPDATE alerts SET status = 'terminee' WHERE id = ?",
+        [id]
+    );
+
+    const updatedAlert = await findAlertById(id);
+
+    return updatedAlert;
+};
+
+
 export const deleteAlert = async (id: number): Promise<void> => {
 
     const pool = getDB();
 
     await pool.query<ResultSetHeader>("DELETE FROM alerts WHERE id = ?", [id]);
 
-    
+
 
 };
-

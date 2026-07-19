@@ -4,9 +4,9 @@ import type { RowDataPacket, ResultSetHeader } from "mysql2";
 
 
 export const findByEmail = async (email: string): Promise<User | null> => {
-    
+
     const pool = getDB();
-    
+
 
     const result = await pool.query<RowDataPacket[]>("SELECT * FROM users WHERE email = ?", [email])
     //console.log(result[0]);
@@ -17,18 +17,33 @@ export const findByEmail = async (email: string): Promise<User | null> => {
     {
         //console.log(rows[0]);
         //console.log(rows);
-        return rows[0] as User; 
+        return rows[0] as User;
+    }
+    return null;
+}
+
+
+export const findById = async (id: number): Promise<User | null> => {
+
+    const pool = getDB();
+
+    const result = await pool.query<RowDataPacket[]>("SELECT * FROM users WHERE id = ?", [id]);
+    const rows = result[0];
+
+    if(rows[0])
+    {
+        return rows[0] as User;
     }
     return null;
 }
 
 
 export type CreateUserData = {
-  email: string;
-  password: string;
-  username: string;
-  role: UserRole;
-  neighborhoodId: number;
+    email: string;
+    password: string;
+    username: string;
+    role: UserRole;
+    neighborhoodId: number;
 };
 
 export const create = async (data: CreateUserData): Promise<User> => {

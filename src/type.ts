@@ -2,9 +2,9 @@ import type { Request } from "express";
 
 
 
-export type UserRole = "habitant" | "moderateur";
+export type UserRole = "habitant" | "moderateur" | "volontaire";
 
-export type AlertStatus = "nouvelle" | "en_cours" | "cloturee" | "rejetee";
+export type AlertStatus = "nouvelle" | "en_cours" | "assignee" | "terminee" | "cloturee" | "rejetee";
 
 export type Neighborhood = {
   id: number;
@@ -37,6 +37,7 @@ export type Alert = {
   userId: number;
   alertTypeId: number;
   neighborhoodId: number;
+  assignedVolunteerId: number | null;
 };
 
 
