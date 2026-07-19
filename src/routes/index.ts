@@ -4,7 +4,7 @@ import authRoutes from "./auth.routes.ts";
 import alertRoutes from "./alerts.routes.ts";
 import neighborhoodRoutes from "./neighborhoods.routes.ts";
 import alertTypeRoutes from "./alert-types.routes.ts";
-
+import userRoutes from "./users.routes.ts";
 
 
 const router = Router();
@@ -23,7 +23,8 @@ router.use("/neighborhoods", neighborhoodRoutes);
 // Monte toutes les routes liées aux types d'alertes sur le préfixe /alert-types
 router.use("/alert-types", alertTypeRoutes);
 
-
+// Monte les routes d'administration des utilisateurs sur /admin/users
+router.use("/admin/users", userRoutes);
 
 
 
