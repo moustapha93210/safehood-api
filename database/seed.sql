@@ -24,56 +24,57 @@ ALTER TABLE neighborhoods AUTO_INCREMENT = 1;
 
 -- Quartiers
 INSERT INTO neighborhoods (name, city, zipCode) VALUES
-  ('120', 'La Plaine Saint-Denis', '93210'),
-  ('La Montjoie', 'La Plaine Saint-Denis', '93210'),
-  ('Cartier', 'Pantin', '93500'),
-  ('ESGI', 'Paris', '75012'),
-  ('Opéra', 'Paris', '75009'),
-  ('Château de Versailles', 'Versailles', '78000'),
-  ('Université', 'Saint-Denis', '93200');
+                                                    ('120', 'La Plaine Saint-Denis', '93210'),
+                                                    ('La Montjoie', 'La Plaine Saint-Denis', '93210'),
+                                                    ('Cartier', 'Pantin', '93500'),
+                                                    ('ESGI', 'Paris', '75012'),
+                                                    ('Opéra', 'Paris', '75009'),
+                                                    ('Château de Versailles', 'Versailles', '78000'),
+                                                    ('Université', 'Saint-Denis', '93200');
 
 
 -- Types d'alertes
 INSERT INTO alert_types (label, defaultSeverity, icon) VALUES
-  ('Vol', 3, 'vol'),
-  ('Cambriolage', 4, 'cambriolage'),
-  ('Agression', 5, 'agression'),
-  ('Tapage nocturne', 1, 'tapage'),
-  ('Dégradation', 2, 'degradation'),
-  ('Incendie', 5, 'incendie'),
-  ('Créature hostile', 5, 'monstre'),
-  ('Apparition surnaturelle', 5, 'monstre'),
-  ('Pickpocket', 3, 'pickpocket'),
-  ('Escroquerie', 3, 'escroquerie'),
-  ('Effraction de véhicule', 4, 'effraction_vehicule'),
-  ('Trafic suspect', 4, 'trafic'),
-  ('Graffiti', 2, 'graffiti'),
-  ('Dépôt sauvage', 2, 'depot_sauvage'),
-  ('Stationnement gênant', 1, 'stationnement'),
-  ('Nuisance animale', 1, 'nuisance_animale');
+                                                           ('Vol', 3, 'vol'),
+                                                           ('Cambriolage', 4, 'cambriolage'),
+                                                           ('Agression', 5, 'agression'),
+                                                           ('Tapage nocturne', 1, 'tapage'),
+                                                           ('Dégradation', 2, 'degradation'),
+                                                           ('Incendie', 5, 'incendie'),
+                                                           ('Créature hostile', 5, 'monstre'),
+                                                           ('Apparition surnaturelle', 5, 'monstre'),
+                                                           ('Pickpocket', 3, 'pickpocket'),
+                                                           ('Escroquerie', 3, 'escroquerie'),
+                                                           ('Effraction de véhicule', 4, 'effraction_vehicule'),
+                                                           ('Trafic suspect', 4, 'trafic'),
+                                                           ('Graffiti', 2, 'graffiti'),
+                                                           ('Dépôt sauvage', 2, 'depot_sauvage'),
+                                                           ('Stationnement gênant', 1, 'stationnement'),
+                                                           ('Nuisance animale', 1, 'nuisance_animale');
 
 
-  -- Users (mot de passe commun : motdepasse123)
+-- Users (mot de passe commun : motdepasse123)
 INSERT INTO users (email, password, username, role, neighborhoodId) VALUES
-  ('moustapha@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Moustapha', 'moderateur', 1),
-  ('sandrine@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Sandrine', 'moderateur', 4),
-  ('mohamed@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Mohamed-Salah', 'moderateur', 5),
-  ('alice@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Alice Martin', 'habitant', 6),
-  ('karim@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Karim Benali', 'habitant', 2),
-  ('lucie@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Lucie Durand', 'habitant', 3),
-  ('thomas@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Thomas Petit', 'habitant', 7);
+                                                                        ('moustapha@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Moustapha', 'moderateur', 1),
+                                                                        ('sandrine@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Sandrine', 'moderateur', 4),
+                                                                        ('mohamed@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Mohamed-Salah', 'moderateur', 5),
+                                                                        ('alice@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Alice Martin', 'habitant', 6),
+                                                                        ('karim@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Karim Benali', 'habitant', 2),
+                                                                        ('lucie@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Lucie Durand', 'habitant', 3),
+                                                                        ('thomas@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Thomas Petit', 'habitant', 7),
+                                                                        ('yasmine@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Yasmine Cherif', 'volontaire', 1);
 
 
 -- Alertes
 INSERT INTO alerts (description, status, createdAt, userId, alertTypeId, neighborhoodId) VALUES
-  ('Vol de vélo devant la gare de La Plaine', 'nouvelle', NOW() - INTERVAL 2 HOUR, 4, 1, 1),
-  ('Cambriolage signalé rue de la Montjoie, porte forcée', 'en_cours', NOW() - INTERVAL 1 DAY, 5, 2, 2),
-  ('Bagarre violente devant le bar, plusieurs blessés', 'en_cours', NOW() - INTERVAL 5 HOUR, 6, 3, 3),
-  ('Tapage nocturne, musique forte jusqu''à 3h du matin', 'cloturee', NOW() - INTERVAL 6 DAY, 4, 4, 1),
-  ('Créature non identifiée aperçue dans le parc à la tombée de la nuit', 'nouvelle', NOW() - INTERVAL 30 MINUTE, 7, 7, 7),
-  ('Apparition étrange signalée près du château, lueurs inexpliquées', 'rejetee', NOW() - INTERVAL 10 DAY, 5, 8, 6),
-  ('Graffiti sur le mur de l''école primaire', 'cloturee', NOW() - INTERVAL 15 DAY, 6, 13, 3),
-  ('Dépôt sauvage d''ordures au coin de la rue', 'nouvelle', NOW() - INTERVAL 3 DAY, 4, 14, 1);
+                                                                                             ('Vol de vélo devant la gare de La Plaine', 'nouvelle', NOW() - INTERVAL 2 HOUR, 4, 1, 1),
+                                                                                             ('Cambriolage signalé rue de la Montjoie, porte forcée', 'en_cours', NOW() - INTERVAL 1 DAY, 5, 2, 2),
+                                                                                             ('Bagarre violente devant le bar, plusieurs blessés', 'en_cours', NOW() - INTERVAL 5 HOUR, 6, 3, 3),
+                                                                                             ('Tapage nocturne, musique forte jusqu''à 3h du matin', 'cloturee', NOW() - INTERVAL 6 DAY, 4, 4, 1),
+                                                                                             ('Créature non identifiée aperçue dans le parc à la tombée de la nuit', 'nouvelle', NOW() - INTERVAL 30 MINUTE, 7, 7, 7),
+                                                                                             ('Apparition étrange signalée près du château, lueurs inexpliquées', 'rejetee', NOW() - INTERVAL 10 DAY, 5, 8, 6),
+                                                                                             ('Graffiti sur le mur de l''école primaire', 'cloturee', NOW() - INTERVAL 15 DAY, 6, 13, 3),
+                                                                                             ('Dépôt sauvage d''ordures au coin de la rue', 'nouvelle', NOW() - INTERVAL 3 DAY, 4, 14, 1);
 
 
 
