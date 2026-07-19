@@ -47,3 +47,15 @@ export const create = async (data: CreateUserData): Promise<User> => {
         neighborhoodId: data.neighborhoodId,
     };
 }
+
+export const findAll = async (): Promise<Omit<User, "password">[]> => {
+
+    const pool = getDB();
+
+    const result = await pool.query<RowDataPacket[]>(
+        "SELECT id, email, username, role, neighborhoodId FROM users ORDER BY username ASC"
+    );
+    const rows = result[0];
+
+    return rows as Omit<User, "password">[];
+}
