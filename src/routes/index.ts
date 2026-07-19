@@ -24,7 +24,7 @@ router.use("/neighborhoods", neighborhoodRoutes);
 router.use("/alert-types", alertTypeRoutes);
 
 // Monte les routes d'administration des utilisateurs sur /admin/users
-router.use("/admin/users", userRoutes);
+router.use("/users", userRoutes);
 
 
 
