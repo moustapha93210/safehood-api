@@ -6,12 +6,14 @@
 
 -- ---------------------------------------------------------------------
 -- Table : quartier  (racine, aucune dépendance)
+-- superVolunteerId : rempli après création de users (dépendance circulaire)
 -- ---------------------------------------------------------------------
 CREATE TABLE neighborhoods (
-                               id      INT AUTO_INCREMENT PRIMARY KEY,
-                               name    VARCHAR(100) NOT NULL,
-                               city    VARCHAR(100) NOT NULL,
-                               zipCode VARCHAR(10)  NOT NULL
+                               id               INT AUTO_INCREMENT PRIMARY KEY,
+                               name             VARCHAR(100) NOT NULL,
+                               city             VARCHAR(100) NOT NULL,
+                               zipCode          VARCHAR(10)  NOT NULL,
+                               superVolunteerId INT NULL
 );
 
 -- ---------------------------------------------------------------------
@@ -34,10 +36,16 @@ CREATE TABLE users (
                        email          VARCHAR(255) NOT NULL UNIQUE,
                        password       VARCHAR(255) NOT NULL,
                        username       VARCHAR(50)  NOT NULL,
-                       role           ENUM('habitant', 'moderateur', 'volontaire') NOT NULL DEFAULT 'habitant',
+                       role           ENUM('habitant', 'moderateur', 'volontaire', 'super_volontaire') NOT NULL DEFAULT 'habitant',
                        neighborhoodId INT          NOT NULL,
                        FOREIGN KEY (neighborhoodId) REFERENCES neighborhoods(id) ON DELETE RESTRICT
 );
+
+-- Contrainte différée : neighborhoods.superVolunteerId -> users(id)
+-- (ajoutée après coup car dépendance circulaire neighborhoods <-> users)
+ALTER TABLE neighborhoods
+    ADD CONSTRAINT fk_neighborhoods_super_volunteer
+        FOREIGN KEY (superVolunteerId) REFERENCES users(id) ON DELETE SET NULL;
 
 -- ---------------------------------------------------------------------
 -- Table : alerte  (dépend de utilisateur, type_alerte, quartier)
@@ -56,4 +64,18 @@ CREATE TABLE alerts (
                         FOREIGN KEY (alertTypeId)         REFERENCES alert_types(id)   ON DELETE RESTRICT,
                         FOREIGN KEY (neighborhoodId)      REFERENCES neighborhoods(id) ON DELETE RESTRICT,
                         FOREIGN KEY (assignedVolunteerId) REFERENCES users(id)         ON DELETE SET NULL
+);
+
+-- ---------------------------------------------------------------------
+-- Table : rapport_intervention  (dépend de alerte, utilisateur)
+-- Créé lorsqu'un volontaire marque une alerte comme terminée
+-- ---------------------------------------------------------------------
+CREATE TABLE intervention_reports (
+                                      id          INT AUTO_INCREMENT PRIMARY KEY,
+                                      alertId     INT NOT NULL,
+                                      volunteerId INT NOT NULL,
+                                      content     TEXT NOT NULL,
+                                      createdAt   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                                      FOREIGN KEY (alertId)     REFERENCES alerts(id) ON DELETE CASCADE,
+                                      FOREIGN KEY (volunteerId) REFERENCES users(id)  ON DELETE RESTRICT
 );
