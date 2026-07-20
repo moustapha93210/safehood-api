@@ -25,3 +25,11 @@ export const assignVolunteerSchema = z.object({
 });
 
 export type AssignVolunteerInput = z.infer<typeof assignVolunteerSchema>;
+
+
+
+export const completeAlertSchema = z.object({
+    report: z.string().trim().min(5).max(2000)
+});
+
+export type CompleteAlertInput = z.infer<typeof completeAlertSchema>;

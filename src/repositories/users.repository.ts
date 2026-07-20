@@ -74,3 +74,57 @@ export const findAll = async (): Promise<Omit<User, "password">[]> => {
 
     return rows as Omit<User, "password">[];
 }
+
+
+export type UpdateUserData = {
+    username?: string;
+    neighborhoodId?: number;
+    password?: string;
+};
+
+export const updateUser = async (id: number, data: UpdateUserData): Promise<User | null> => {
+
+    const pool = getDB();
+
+    const fields: string[] = [];
+    const values: (string | number)[] = [];
+
+    if(data.username !== undefined)
+    {
+        fields.push("username = ?");
+        values.push(data.username);
+    }
+
+    if(data.neighborhoodId !== undefined)
+    {
+        fields.push("neighborhoodId = ?");
+        values.push(data.neighborhoodId);
+    }
+
+    if(data.password !== undefined)
+    {
+        fields.push("password = ?");
+        values.push(data.password);
+    }
+
+    if(fields.length === 0)
+    {
+        return findById(id);
+    }
+
+    values.push(id);
+
+    await pool.query<ResultSetHeader>(`UPDATE users SET ${fields.join(", ")} WHERE id = ?`, values);
+
+    return findById(id);
+};
+
+
+export const updateUserRole = async (id: number, role: UserRole): Promise<User | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>("UPDATE users SET role = ? WHERE id = ?", [role, id]);
+
+    return findById(id);
+};
