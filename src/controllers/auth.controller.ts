@@ -30,7 +30,8 @@ export const register = async (req: Request, res: Response) => {
             email: resultRegister.data.email,
             password: resultRegister.data.password,
             username: resultRegister.data.username,
-            neighborhoodId: resultRegister.data.neighborhoodId
+            neighborhoodId: resultRegister.data.neighborhoodId,
+            role: resultRegister.data.role
         };
         const existingUser = await findByEmail(registerRecuperated.email);
 
@@ -58,7 +59,7 @@ export const register = async (req: Request, res: Response) => {
             email: registerRecuperated.email,
             password: hashedPassword,
             username: registerRecuperated.username,
-            role: "habitant",
+            role: registerRecuperated.role,
             neighborhoodId: registerRecuperated.neighborhoodId
 
         };
