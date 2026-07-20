@@ -17,3 +17,11 @@ export const updateAlertStatusSchema = z.object({
 });
 
 export type UpdateAlertStatus = z.infer<typeof updateAlertStatusSchema>;
+
+
+
+export const assignVolunteerSchema = z.object({
+    volunteerId: z.int().positive()
+});
+
+export type AssignVolunteerInput = z.infer<typeof assignVolunteerSchema>;
