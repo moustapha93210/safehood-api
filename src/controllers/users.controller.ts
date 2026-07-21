@@ -1,9 +1,9 @@
 import type { Response } from "express";
 import { z } from "zod";
 import type { AuthRequest } from "../type.ts";
-import { findAll, findById, updateUser, type UpdateUserData } from "../repositories/users.repository.ts";
+import { findAll, findById, findByEmail, create, updateUser, type UpdateUserData, type CreateUserData } from "../repositories/users.repository.ts";
 import { findNeighborhoodById } from "../repositories/neighborhoods.repository.ts";
-import { updateProfileSchema } from "../schema/users.schema.ts";
+import { updateProfileSchema, createUserByModeratorSchema } from "../schema/users.schema.ts";
 import argon2 from "argon2";
 
 export const getUsers = async (req: AuthRequest, res: Response) => {
@@ -106,6 +106,68 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
             username: updatedUser.username,
             role: updatedUser.role,
             neighborhoodId: updatedUser.neighborhoodId
+        });
+
+    } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Création d'un user par un modérateur (n'importe quel rôle, contrairement à /auth/register).
+// Réservé aux modérateurs (garde de rôle posée sur la route).
+export const createUser = async (req: AuthRequest, res: Response) => {
+
+    try {
+
+        const resultCreate = createUserByModeratorSchema.safeParse(req.body);
+
+        if(!resultCreate.success)
+        {
+            return res.status(400).json({
+                message: "Bad Request",
+                error: z.treeifyError(resultCreate.error)
+            });
+        }
+
+
+        const existingUser = await findByEmail(resultCreate.data.email);
+
+        if(existingUser)
+        {
+            return res.status(409).json({ message: "Email already used" });
+        }
+
+
+        const existingNeighborhood = await findNeighborhoodById(resultCreate.data.neighborhoodId);
+
+        if(!existingNeighborhood)
+        {
+            return res.status(400).json({ message: "Neighborhood not found" });
+        }
+
+
+        const hashedPassword = await argon2.hash(resultCreate.data.password);
+
+        const newUser: CreateUserData = {
+            email: resultCreate.data.email,
+            password: hashedPassword,
+            username: resultCreate.data.username,
+            role: resultCreate.data.role,
+            neighborhoodId: resultCreate.data.neighborhoodId
+        };
+
+        const createdUser = await create(newUser);
+
+
+        return res.status(201).json({
+            id: createdUser.id,
+            email: createdUser.email,
+            username: createdUser.username,
+            role: createdUser.role,
+            neighborhoodId: createdUser.neighborhoodId
         });
 
     } catch(error) {
