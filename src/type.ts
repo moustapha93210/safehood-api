@@ -61,4 +61,5 @@ export type AuthRequest = Request & {
 // Pour JavaFX
 export type AlertWithVolunteerName = Alert & {
   assignedVolunteerName: string | null;
+  interventionReport: string | null;
 };

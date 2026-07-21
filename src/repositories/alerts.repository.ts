@@ -223,3 +223,24 @@ export const findAlertsByNeighborhoodId = async (neighborhoodId: number): Promis
 
     return rows as AlertWithVolunteerName[];
 };
+
+
+//JavaX
+// Récupère les rapports d'intervention des alertes d'un quartier donné.
+// Utilisé pour associer chaque rapport à son alerte côté service (sans JOIN).
+export const findReportsByNeighborhoodId = async (neighborhoodId: number): Promise<{ alertId: number; content: string }[]> => {
+
+    const pool = getDB();
+
+    const selectResult = await pool.query<RowDataPacket[]>(
+        `SELECT alertId, content
+         FROM intervention_reports
+         WHERE alertId IN (SELECT id FROM alerts WHERE neighborhoodId = ?)
+         ORDER BY id`,
+        [neighborhoodId]
+    );
+
+    const rows = selectResult[0];
+
+    return rows as { alertId: number; content: string }[];
+};

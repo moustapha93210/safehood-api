@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema, assignVolunteerSchema, completeAlertSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
-import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, acceptAlertAssignment, rejectAlertAssignment, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId, findAlertsByNeighborhoodId } from "../repositories/alerts.repository.ts";
+import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, acceptAlertAssignment, rejectAlertAssignment, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId, findAlertsByNeighborhoodId, findReportsByNeighborhoodId } from "../repositories/alerts.repository.ts";
 import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
 import { findAlertTypeById } from "../repositories/alert-types.repository.ts";
 import { findById as findUserById } from "../repositories/users.repository.ts";
@@ -631,9 +631,39 @@ export const getManagedAlerts = async (req: Request, res: Response) => {
         // Récupérer les alertes de ce quartier
         const alerts = await findAlertsByNeighborhoodId(managedNeighborhood.id);
 
+        const reports = await findReportsByNeighborhoodId(managedNeighborhood.id);
 
-        const response = res.status(200).json({ alerts: alerts });
+        // Une alerte peut avoir PLUSIEURS rapports : on accumule tous les contenus dans un tableau par alertId
+        const reportsByAlertId = new Map<number, string[]>();
+        for (const report of reports)
+        {
+            const existing = reportsByAlertId.get(report.alertId);
 
+            if (existing)
+            {
+                existing.push(report.content);
+            }
+            else
+            {
+                reportsByAlertId.set(report.alertId, [report.content]);
+            }
+        }
+
+        const alertsWithReport = alerts.map((alerte) => ({
+
+            id: alerte.id,
+            description: alerte.description,
+            status: alerte.status,
+            createdAt: alerte.createdAt,
+            userId: alerte.userId,
+            alertTypeId: alerte.alertTypeId,
+            neighborhoodId: alerte.neighborhoodId,
+            assignedVolunteerId: alerte.assignedVolunteerId,
+            assignedVolunteerName: alerte.assignedVolunteerName,
+            interventionReport: reportsByAlertId.get(alerte.id)?.join(" | ") ?? null,
+        }));
+
+        const response = res.status(200).json({ alerts: alertsWithReport });
 
         return response;
 
