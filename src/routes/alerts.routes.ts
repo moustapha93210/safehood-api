@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById, assignVolunteer, completeAlert, getAlertReport, getManagedAlerts } from "../controllers/alerts.controller.ts";
+import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById, assignVolunteer, acceptAlert, rejectAlert, completeAlert, getAlertReport, getManagedAlerts } from "../controllers/alerts.controller.ts";
 import { authenticate, requireModerator, requireVolunteer, requireRoles } from "../middlewares/auth.middleware.ts";
 
 
@@ -21,8 +21,14 @@ router.get("/:id", authenticate, getAlertById);
 router.patch("/:id", authenticate, requireModerator, patchAlertStatus);
 
 // Assigner un volontaire à une alerte (modérateur : portée globale ; super volontaire : portée limitée
-// à son quartier géré, vérifié dans le contrôleur)
+// à son quartier géré, vérifié dans le contrôleur). Ceci ne fait plus que PROPOSER l'intervention.
 router.patch("/:id/assign", authenticate, requireRoles("moderateur", "super_volontaire"), assignVolunteer);
+
+// Le volontaire proposé accepte l'intervention (statut "proposee" -> "assignee")
+router.patch("/:id/accept", authenticate, requireVolunteer, acceptAlert);
+
+// Le volontaire proposé refuse l'intervention (statut "proposee" -> "nouvelle", plus de volontaire assigné)
+router.patch("/:id/reject", authenticate, requireVolunteer, rejectAlert);
 
 // Marquer une alerte comme terminée (réservé aux volontaires ; l'autorisation
 // au niveau ressource -- "est-ce bien LE volontaire assigné ?" -- est vérifiée dans le contrôleur)

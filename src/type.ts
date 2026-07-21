@@ -4,7 +4,7 @@ import type { Request } from "express";
 
 export type UserRole = "habitant" | "moderateur" | "volontaire" | "super_volontaire";
 
-export type AlertStatus = "nouvelle" | "en_cours" | "assignee" | "terminee" | "cloturee" | "rejetee";
+export type AlertStatus = "nouvelle" | "en_cours" | "proposee" | "assignee" | "terminee" | "cloturee" | "rejetee";
 
 export type Neighborhood = {
   id: number;
@@ -60,5 +60,5 @@ export type AuthRequest = Request & {
 
 // Pour JavaFX
 export type AlertWithVolunteerName = Alert & {
-    assignedVolunteerName: string | null;
+  assignedVolunteerName: string | null;
 };

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getUsers, updateProfile, createUser, getManagedVolunteers } from "../controllers/users.controller.ts";
+import { getUsers, updateProfile, createUser, getManagedVolunteers, updateUserByModerator, deleteUserByModerator } from "../controllers/users.controller.ts";
 import { authenticate, requireModerator, requireRoles } from "../middlewares/auth.middleware.ts";
 
 const router = Router();
@@ -15,5 +15,15 @@ router.patch("/me", authenticate, updateProfile);
 
 // Volontaires du quartier géré (console super volontaire)
 router.get("/managed-volunteers", authenticate, requireRoles("super_volontaire"), getManagedVolunteers);
+
+// IMPORTANT : ces deux routes génériques /:id doivent rester APRÈS les routes
+// littérales ci-dessus (/me, /managed-volunteers), sinon Express les intercepterait
+// en interprétant "me"/"managed-volunteers" comme une valeur de :id.
+
+// Modification d'un user quelconque par un modérateur (username, quartier, rôle)
+router.patch("/:id", authenticate, requireModerator, updateUserByModerator);
+
+// Suppression d'un user par un modérateur
+router.delete("/:id", authenticate, requireModerator, deleteUserByModerator);
 
 export default router;
