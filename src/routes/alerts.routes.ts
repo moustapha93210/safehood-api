@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById, assignVolunteer, completeAlert } from "../controllers/alerts.controller.ts";
-import { authenticate, requireModerator, requireVolunteer } from "../middlewares/auth.middleware.ts";
+import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById, assignVolunteer, completeAlert, getAlertReport } from "../controllers/alerts.controller.ts";
+import { authenticate, requireModerator, requireVolunteer, requireRoles } from "../middlewares/auth.middleware.ts";
 
 
 const router = Router();
@@ -17,19 +17,19 @@ router.get("/:id", authenticate, getAlertById);
 // Créer un handler pour les requêtes entrantes PATCH sur /:id
 router.patch("/:id", authenticate, requireModerator, patchAlertStatus);
 
-// Assigner un volontaire à une alerte (réservé aux modérateurs)
-router.patch("/:id/assign", authenticate, requireModerator, assignVolunteer);
+// Assigner un volontaire à une alerte (modérateur : portée globale ; super volontaire : portée limitée
+// à son quartier géré, vérifié dans le contrôleur)
+router.patch("/:id/assign", authenticate, requireRoles("moderateur", "super_volontaire"), assignVolunteer);
 
 // Marquer une alerte comme terminée (réservé aux volontaires ; l'autorisation
 // au niveau ressource -- "est-ce bien LE volontaire assigné ?" -- est vérifiée dans le contrôleur)
 router.patch("/:id/complete", authenticate, requireVolunteer, completeAlert);
 
-// Créer un handler pour les requêtes entrantes DELETE sur /:id
-router.delete("/:id", authenticate, requireModerator, deleteAlertById);
+// Consulter le rapport d'intervention d'une alerte (modérateur ou auteur du rapport)
+router.get("/:id/report", authenticate, getAlertReport);
 
-
-
-
-
+// Supprimer une alerte : modérateur (toujours) ou créateur de l'alerte (seulement si "nouvelle"),
+// autorisation fine vérifiée dans le contrôleur
+router.delete("/:id", authenticate, deleteAlertById);
 
 export default router;

@@ -94,3 +94,26 @@ export const requireVolunteer = async (req: Request, res: Response, next: NextFu
 
     next();
 };
+
+
+// Garde générique : autorise l'accès si l'utilisateur connecté a l'un des rôles fournis.
+// Utile pour les actions ouvertes à plusieurs rôles (ex: assigner une alerte -> modérateur OU super volontaire).
+export const requireRoles = (...roles: UserRole[]) => {
+
+    return async (req: Request, res: Response, next: NextFunction) => {
+
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        if(!roles.includes(connectedUser.role))
+        {
+            return res.status(403).json({ message: `Access restricted to: ${roles.join(", ")}` });
+        }
+
+        next();
+    };
+};

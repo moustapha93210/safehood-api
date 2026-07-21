@@ -1,6 +1,6 @@
 import { getDB } from "../db.ts";
 import { type RowDataPacket, type ResultSetHeader } from "mysql2";
-import type { Alert, AlertStatus } from "../type.ts";
+import type { Alert, AlertStatus, InterventionReport } from "../type.ts";
 
 
 
@@ -133,6 +133,39 @@ export const deleteAlert = async (id: number): Promise<void> => {
 
     await pool.query<ResultSetHeader>("DELETE FROM alerts WHERE id = ?", [id]);
 
+};
 
 
+export const createInterventionReport = async (alertId: number, volunteerId: number, content: string): Promise<InterventionReport> => {
+
+    const pool = getDB();
+
+    const insertResult = await pool.query<ResultSetHeader>(
+        "INSERT INTO intervention_reports (alertId, volunteerId, content) VALUES (?, ?, ?)",
+        [alertId, volunteerId, content]
+    );
+
+    const insertId = insertResult[0].insertId;
+
+    const selectResult = await pool.query<RowDataPacket[]>("SELECT * FROM intervention_reports WHERE id = ?", [insertId]);
+
+    const rows = selectResult[0];
+
+    return rows[0] as InterventionReport;
+};
+
+
+export const findInterventionReportByAlertId = async (alertId: number): Promise<InterventionReport | null> => {
+
+    const pool = getDB();
+
+    const result = await pool.query<RowDataPacket[]>("SELECT * FROM intervention_reports WHERE alertId = ?", [alertId]);
+
+    const rows = result[0];
+
+    if(rows[0])
+    {
+        return rows[0] as InterventionReport;
+    }
+    return null;
 };

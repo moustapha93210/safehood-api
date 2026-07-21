@@ -2,7 +2,7 @@ import type { Request } from "express";
 
 
 
-export type UserRole = "habitant" | "moderateur" | "volontaire";
+export type UserRole = "habitant" | "moderateur" | "volontaire" | "super_volontaire";
 
 export type AlertStatus = "nouvelle" | "en_cours" | "assignee" | "terminee" | "cloturee" | "rejetee";
 
@@ -11,6 +11,7 @@ export type Neighborhood = {
   name: string;
   city: string;
   zipCode: string;
+  superVolunteerId: number | null;
 };
 
 export type AlertType = {
@@ -38,6 +39,14 @@ export type Alert = {
   alertTypeId: number;
   neighborhoodId: number;
   assignedVolunteerId: number | null;
+};
+
+export type InterventionReport = {
+  id: number;
+  alertId: number;
+  volunteerId: number;
+  content: string;
+  createdAt: Date;
 };
 
 

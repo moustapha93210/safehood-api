@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema, assignVolunteerSchema } from "../schema/alert.schema.ts";
+import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema, assignVolunteerSchema, completeAlertSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
-import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, markAlertCompleted } from "../repositories/alerts.repository.ts";
-import { findNeighborhoodById } from "../repositories/neighborhoods.repository.ts";
+import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId } from "../repositories/alerts.repository.ts";
+import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
 import { findAlertTypeById } from "../repositories/alert-types.repository.ts";
 import { findById as findUserById } from "../repositories/users.repository.ts";
 
@@ -197,7 +197,8 @@ export const patchAlertStatus = async (req: Request, res: Response) => {
 };
 
 
-// Assigne un volontaire à une alerte. Réservé aux modérateurs (garde de rôle posée sur la route).
+// Assigne un volontaire à une alerte.
+// Réservé aux modérateurs (portée illimitée) et aux super volontaires (portée limitée à leur quartier géré).
 export const assignVolunteer = async (req: Request, res: Response) => {
 
     try {
@@ -224,6 +225,15 @@ export const assignVolunteer = async (req: Request, res: Response) => {
         }
 
 
+        // Récupération de l'utilisateur connecté
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
         // Vérification de l'existence de l'alerte
         const existingAlert = await findAlertById(alertId);
 
@@ -247,6 +257,31 @@ export const assignVolunteer = async (req: Request, res: Response) => {
         }
 
 
+        // Autorisation au niveau ressource pour le super volontaire :
+        // il ne peut agir que sur son propre quartier géré, et uniquement vers des
+        // volontaires résidant dans ce même quartier.
+        if(connectedUser.role === "super_volontaire")
+        {
+            const managedNeighborhood = await findNeighborhoodManagedBySuperVolunteer(connectedUser.id);
+
+            if(!managedNeighborhood)
+            {
+                return res.status(403).json({ message: "No neighborhood is managed by this super volunteer" });
+            }
+
+            if(existingAlert.neighborhoodId !== managedNeighborhood.id)
+            {
+                return res.status(403).json({ message: "This alert is outside your managed neighborhood" });
+            }
+
+            if(targetVolunteer.neighborhoodId !== managedNeighborhood.id)
+            {
+                return res.status(400).json({ message: "This volunteer is not part of your managed neighborhood" });
+            }
+        }
+        // Le modérateur, lui, n'a aucune restriction de quartier (gestion globale).
+
+
         // Assignation : statut -> "assignee" + lien vers le volontaire
         const updatedAlert = await assignVolunteerToAlert(alertId, resultAssign.data.volunteerId);
 
@@ -265,6 +300,7 @@ export const assignVolunteer = async (req: Request, res: Response) => {
 
 // Marque une alerte comme terminée. Autorisation au niveau ressource :
 // il faut être le volontaire précisément assigné à CETTE alerte (pas juste avoir le rôle "volontaire").
+// Un rapport d'intervention (texte libre) est obligatoire et est enregistré en base.
 export const completeAlert = async (req: Request, res: Response) => {
 
     try {
@@ -276,6 +312,18 @@ export const completeAlert = async (req: Request, res: Response) => {
         if(Number.isNaN(alertId) || !Number.isInteger(alertId) || alertId < 1)
         {
             return res.status(400).json({ message: "Invalid alert id" });
+        }
+
+
+        // Validation du body (rapport d'intervention obligatoire)
+        const resultComplete = completeAlertSchema.safeParse(req.body);
+
+        if(!resultComplete.success)
+        {
+            return res.status(400).json({
+                message: "Bad Request",
+                error: z.treeifyError(resultComplete.error)
+            });
         }
 
 
@@ -313,8 +361,10 @@ export const completeAlert = async (req: Request, res: Response) => {
 
         const updatedAlert = await markAlertCompleted(alertId);
 
+        const report = await createInterventionReport(alertId, connectedUser.id, resultComplete.data.report);
 
-        const response = res.status(200).json({ alert: updatedAlert });
+
+        const response = res.status(200).json({ alert: updatedAlert, report });
 
         return response;
 
@@ -326,6 +376,55 @@ export const completeAlert = async (req: Request, res: Response) => {
 };
 
 
+// Consultation d'un rapport d'intervention. Réservé au modérateur (backoffice) et
+// au volontaire qui en est l'auteur.
+export const getAlertReport = async (req: Request, res: Response) => {
+
+    try {
+
+        const idRecuperated = req.params.id;
+        const alertId = Number(idRecuperated);
+
+        if(Number.isNaN(alertId) || !Number.isInteger(alertId) || alertId < 1)
+        {
+            return res.status(400).json({ message: "Invalid alert id" });
+        }
+
+
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
+        const report = await findInterventionReportByAlertId(alertId);
+
+        if(!report)
+        {
+            return res.status(404).json({ message: "Report not found" });
+        }
+
+
+        if(connectedUser.role !== "moderateur" && connectedUser.id !== report.volunteerId)
+        {
+            return res.status(403).json({ message: "Access restricted to the moderator or the report's author" });
+        }
+
+
+        return res.status(200).json({ report });
+
+    } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Suppression d'une alerte : le modérateur peut toujours (garde de rôle posée sur la route),
+// et le créateur de l'alerte peut supprimer la sienne tant qu'elle n'a pas encore été prise en charge.
 export const deleteAlertById = async (req: Request, res: Response) => {
 
     try {
@@ -340,12 +439,37 @@ export const deleteAlertById = async (req: Request, res: Response) => {
         }
 
 
+        // Récupération de l'utilisateur connecté
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
         // Vérification si l'alerte existe
         const existingAlert = await findAlertById(alertId);
 
         if(!existingAlert)
         {
             return res.status(404).json({ message: "Alert not found" });
+        }
+
+
+        // Autorisation : modérateur (portée illimitée) OU créateur de l'alerte, mais seulement
+        // si elle est encore "nouvelle" (pas déjà prise en charge par un volontaire/super volontaire).
+        const isModerator = connectedUser.role === "moderateur";
+        const isOwner = existingAlert.userId === connectedUser.id;
+
+        if(!isModerator && !isOwner)
+        {
+            return res.status(403).json({ message: "You are not allowed to delete this alert" });
+        }
+
+        if(!isModerator && isOwner && existingAlert.status !== "nouvelle")
+        {
+            return res.status(409).json({ message: "You can only delete an alert that has not been taken in charge yet" });
         }
 
 
