@@ -28,3 +28,18 @@ export const createUserByModeratorSchema = z.object({
 });
 
 export type CreateUserByModeratorInput = z.infer<typeof createUserByModeratorSchema>;
+
+
+
+// Mise à jour d'un user par un modérateur : username, quartier et/ou rôle.
+// Pas de mot de passe ici -- ça reste uniquement l'affaire du user via /users/me.
+export const updateUserByModeratorSchema = z.object({
+    username: z.string().min(1).max(50).optional(),
+    neighborhoodId: z.int().positive().optional(),
+    role: z.enum(["habitant", "moderateur", "volontaire", "super_volontaire"]).optional()
+}).refine(
+    (data) => data.username !== undefined || data.neighborhoodId !== undefined || data.role !== undefined,
+    { message: "At least one field must be provided" }
+);
+
+export type UpdateUserByModeratorInput = z.infer<typeof updateUserByModeratorSchema>;

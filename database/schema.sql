@@ -54,7 +54,7 @@ ALTER TABLE neighborhoods
 CREATE TABLE alerts (
                         id                  INT AUTO_INCREMENT PRIMARY KEY,
                         description         TEXT NOT NULL,
-                        status              ENUM('nouvelle', 'en_cours', 'assignee', 'terminee', 'cloturee', 'rejetee') NOT NULL DEFAULT 'nouvelle',
+                        status              ENUM('nouvelle', 'en_cours', 'proposee', 'assignee', 'terminee', 'cloturee', 'rejetee') NOT NULL DEFAULT 'nouvelle',
                         createdAt           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                         userId              INT NOT NULL,
                         alertTypeId         INT NOT NULL,
