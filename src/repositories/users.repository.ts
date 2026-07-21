@@ -80,6 +80,7 @@ export type UpdateUserData = {
     username?: string;
     neighborhoodId?: number;
     password?: string;
+    role?: UserRole;
 };
 
 export const updateUser = async (id: number, data: UpdateUserData): Promise<User | null> => {
@@ -105,6 +106,12 @@ export const updateUser = async (id: number, data: UpdateUserData): Promise<User
     {
         fields.push("password = ?");
         values.push(data.password);
+    }
+
+    if(data.role !== undefined)
+    {
+        fields.push("role = ?");
+        values.push(data.role);
     }
 
     if(fields.length === 0)
@@ -146,4 +153,12 @@ export const findVolunteersByNeighborhoodId = async (neighborhoodId: number): Pr
     const rows = selectResult[0];
 
     return rows as Omit<User, "password">[];
+};
+
+
+export const deleteUser = async (id: number): Promise<void> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>("DELETE FROM users WHERE id = ?", [id]);
 };

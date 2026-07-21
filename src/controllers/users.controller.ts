@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 import type { AuthRequest } from "../type.ts";
-import { findAll, findById, findByEmail, create, updateUser, findVolunteersByNeighborhoodId, type UpdateUserData, type CreateUserData } from "../repositories/users.repository.ts";
+import { findAll, findById, findByEmail, create, updateUser, deleteUser, findVolunteersByNeighborhoodId, type UpdateUserData, type CreateUserData } from "../repositories/users.repository.ts";
 import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
-import { updateProfileSchema, createUserByModeratorSchema } from "../schema/users.schema.ts";
+import { updateProfileSchema, createUserByModeratorSchema, updateUserByModeratorSchema } from "../schema/users.schema.ts";
 import argon2 from "argon2";
 
 export const getUsers = async (req: AuthRequest, res: Response) => {
@@ -206,6 +206,142 @@ export const getManagedVolunteers = async (req: Request, res: Response) => {
         return res.status(200).json({ users: volunteers });
 
     } catch (error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Mise à jour d'un user QUELCONQUE par un modérateur : username, quartier, et/ou rôle.
+// Réservé aux modérateurs (garde de rôle posée sur la route).
+export const updateUserByModerator = async (req: Request, res: Response) => {
+
+    try {
+
+        const idRecuperated = req.params.id;
+        const userId = Number(idRecuperated);
+
+        if(Number.isNaN(userId) || !Number.isInteger(userId) || userId < 1)
+        {
+            return res.status(400).json({ message: "Invalid user id" });
+        }
+
+
+        const resultUpdate = updateUserByModeratorSchema.safeParse(req.body);
+
+        if(!resultUpdate.success)
+        {
+            return res.status(400).json({
+                message: "Bad Request",
+                error: z.treeifyError(resultUpdate.error)
+            });
+        }
+
+
+        const existingUser = await findById(userId);
+
+        if(!existingUser)
+        {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+
+        const dataToUpdate: UpdateUserData = {};
+
+        if(resultUpdate.data.username !== undefined)
+        {
+            dataToUpdate.username = resultUpdate.data.username;
+        }
+
+        if(resultUpdate.data.role !== undefined)
+        {
+            dataToUpdate.role = resultUpdate.data.role;
+        }
+
+        if(resultUpdate.data.neighborhoodId !== undefined)
+        {
+            const existingNeighborhood = await findNeighborhoodById(resultUpdate.data.neighborhoodId);
+
+            if(!existingNeighborhood)
+            {
+                return res.status(400).json({ message: "Neighborhood not found" });
+            }
+
+            dataToUpdate.neighborhoodId = resultUpdate.data.neighborhoodId;
+        }
+
+
+        const updatedUser = await updateUser(userId, dataToUpdate);
+
+        if(!updatedUser)
+        {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+
+        return res.status(200).json({
+            id: updatedUser.id,
+            email: updatedUser.email,
+            username: updatedUser.username,
+            role: updatedUser.role,
+            neighborhoodId: updatedUser.neighborhoodId
+        });
+
+    } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Suppression d'un user par un modérateur. Réservé aux modérateurs.
+// Un user ayant créé des alertes (alerts.userId, FK RESTRICT) ne peut pas être
+// supprimé tant que ces alertes existent -> on renvoie un 409 clair plutôt
+// qu'un 500 brut sur l'erreur SQL de contrainte.
+export const deleteUserByModerator = async (req: Request, res: Response) => {
+
+    try {
+
+        const idRecuperated = req.params.id;
+        const userId = Number(idRecuperated);
+
+        if(Number.isNaN(userId) || !Number.isInteger(userId) || userId < 1)
+        {
+            return res.status(400).json({ message: "Invalid user id" });
+        }
+
+
+        const connectedUser = (req as AuthRequest).user;
+
+        if(connectedUser && connectedUser.id === userId)
+        {
+            return res.status(400).json({ message: "You cannot delete your own account" });
+        }
+
+
+        const existingUser = await findById(userId);
+
+        if(!existingUser)
+        {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+
+        await deleteUser(userId);
+
+
+        return res.status(200).json({ message: "User deleted" });
+
+    } catch(error: any) {
+
+        if(error?.code === "ER_ROW_IS_REFERENCED_2" || error?.errno === 1451)
+        {
+            return res.status(409).json({
+                message: "Cannot delete this user: they still have linked data (alerts created, reports, etc.)"
+            });
+        }
 
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });

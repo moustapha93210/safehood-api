@@ -97,13 +97,48 @@ export const updateAlertStatus = async (id: number, status: AlertStatus): Promis
 };
 
 
+// Assignation = simple PROPOSITION désormais : le volontaire doit encore l'accepter
+// (voir acceptAlertAssignment) avant que l'intervention soit réellement en cours.
 export const assignVolunteerToAlert = async (id: number, volunteerId: number): Promise<Alert | null> => {
 
     const pool = getDB();
 
     await pool.query<ResultSetHeader>(
-        "UPDATE alerts SET status = 'assignee', assignedVolunteerId = ? WHERE id = ?",
+        "UPDATE alerts SET status = 'proposee', assignedVolunteerId = ? WHERE id = ?",
         [volunteerId, id]
+    );
+
+    const updatedAlert = await findAlertById(id);
+
+    return updatedAlert;
+};
+
+
+export const acceptAlertAssignment = async (id: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        "UPDATE alerts SET status = 'assignee' WHERE id = ?",
+        [id]
+    );
+
+    const updatedAlert = await findAlertById(id);
+
+    return updatedAlert;
+};
+
+
+// Refus de la proposition : l'alerte repart à zéro (statut "nouvelle", plus de
+// volontaire assigné) pour qu'un modérateur/super volontaire puisse en proposer
+// un autre.
+export const rejectAlertAssignment = async (id: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        "UPDATE alerts SET status = 'nouvelle', assignedVolunteerId = NULL WHERE id = ?",
+        [id]
     );
 
     const updatedAlert = await findAlertById(id);
@@ -179,7 +214,7 @@ export const findAlertsByNeighborhoodId = async (neighborhoodId: number): Promis
     const selectResult = await pool.query<RowDataPacket[]>(
         `SELECT alerts.*, users.username AS assignedVolunteerName
          FROM alerts
-         LEFT JOIN users ON users.id = alerts.assignedVolunteerId
+                  LEFT JOIN users ON users.id = alerts.assignedVolunteerId
          WHERE alerts.neighborhoodId = ?`,
         [neighborhoodId]
     );

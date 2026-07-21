@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema, assignVolunteerSchema, completeAlertSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
-import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId, findAlertsByNeighborhoodId } from "../repositories/alerts.repository.ts";
+import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, acceptAlertAssignment, rejectAlertAssignment, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId, findAlertsByNeighborhoodId } from "../repositories/alerts.repository.ts";
 import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
 import { findAlertTypeById } from "../repositories/alert-types.repository.ts";
 import { findById as findUserById } from "../repositories/users.repository.ts";
@@ -283,13 +283,125 @@ export const assignVolunteer = async (req: Request, res: Response) => {
         // Le modérateur, lui, n'a aucune restriction de quartier (gestion globale).
 
 
-        // Assignation : statut -> "assignee" + lien vers le volontaire
+        // Proposition : statut -> "proposee" + lien vers le volontaire visé.
+        // Le volontaire doit encore l'accepter (PATCH /alerts/:id/accept) pour que
+        // l'intervention passe réellement "en cours" (statut "assignee").
         const updatedAlert = await assignVolunteerToAlert(alertId, resultAssign.data.volunteerId);
 
 
         const response = res.status(200).json({ alert: updatedAlert });
 
         return response;
+
+    } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Le volontaire proposé accepte l'intervention (statut "proposee" -> "assignee").
+// Autorisation au niveau ressource : il faut être précisément le volontaire visé par la proposition.
+export const acceptAlert = async (req: Request, res: Response) => {
+
+    try {
+
+        const idRecuperated = req.params.id;
+        const alertId = Number(idRecuperated);
+
+        if(Number.isNaN(alertId) || !Number.isInteger(alertId) || alertId < 1)
+        {
+            return res.status(400).json({ message: "Invalid alert id" });
+        }
+
+
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
+        const existingAlert = await findAlertById(alertId);
+
+        if(!existingAlert)
+        {
+            return res.status(404).json({ message: "Alert not found" });
+        }
+
+
+        if(existingAlert.assignedVolunteerId !== connectedUser.id)
+        {
+            return res.status(403).json({ message: "You are not the volunteer proposed for this alert" });
+        }
+
+
+        if(existingAlert.status !== "proposee")
+        {
+            return res.status(409).json({ message: "This alert is not currently proposed for acceptance" });
+        }
+
+
+        const updatedAlert = await acceptAlertAssignment(alertId);
+
+        return res.status(200).json({ alert: updatedAlert });
+
+    } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Le volontaire proposé refuse l'intervention (statut "proposee" -> "nouvelle",
+// assignedVolunteerId remis à null pour permettre une nouvelle proposition).
+export const rejectAlert = async (req: Request, res: Response) => {
+
+    try {
+
+        const idRecuperated = req.params.id;
+        const alertId = Number(idRecuperated);
+
+        if(Number.isNaN(alertId) || !Number.isInteger(alertId) || alertId < 1)
+        {
+            return res.status(400).json({ message: "Invalid alert id" });
+        }
+
+
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
+        const existingAlert = await findAlertById(alertId);
+
+        if(!existingAlert)
+        {
+            return res.status(404).json({ message: "Alert not found" });
+        }
+
+
+        if(existingAlert.assignedVolunteerId !== connectedUser.id)
+        {
+            return res.status(403).json({ message: "You are not the volunteer proposed for this alert" });
+        }
+
+
+        if(existingAlert.status !== "proposee")
+        {
+            return res.status(409).json({ message: "This alert is not currently proposed for acceptance" });
+        }
+
+
+        const updatedAlert = await rejectAlertAssignment(alertId);
+
+        return res.status(200).json({ alert: updatedAlert });
 
     } catch(error) {
 
@@ -530,5 +642,5 @@ export const getManagedAlerts = async (req: Request, res: Response) => {
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });
     }
-    
+
 };
