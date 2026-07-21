@@ -1,6 +1,6 @@
 import { getDB } from "../db.ts";
 import { type RowDataPacket, type ResultSetHeader } from "mysql2";
-import type { Alert, AlertStatus, InterventionReport } from "../type.ts";
+import type { Alert, AlertStatus, InterventionReport, AlertWithVolunteerName } from "../type.ts";
 
 
 
@@ -168,4 +168,23 @@ export const findInterventionReportByAlertId = async (alertId: number): Promise<
         return rows[0] as InterventionReport;
     }
     return null;
+};
+
+
+// JavaFX
+export const findAlertsByNeighborhoodId = async (neighborhoodId: number): Promise<AlertWithVolunteerName[]> => {
+
+    const pool = getDB();
+
+    const selectResult = await pool.query<RowDataPacket[]>(
+        `SELECT alerts.*, users.username AS assignedVolunteerName
+         FROM alerts
+         LEFT JOIN users ON users.id = alerts.assignedVolunteerId
+         WHERE alerts.neighborhoodId = ?`,
+        [neighborhoodId]
+    );
+
+    const rows = selectResult[0];
+
+    return rows as AlertWithVolunteerName[];
 };

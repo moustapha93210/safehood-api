@@ -2,10 +2,11 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { type CreateAlertInput, createAlertSchema, updateAlertStatusSchema, assignVolunteerSchema, completeAlertSchema } from "../schema/alert.schema.ts";
 import { type AuthRequest } from "../type.ts";
-import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId } from "../repositories/alerts.repository.ts";
+import { type CreateAlertData, create, findAllAlerts, findAlertById, updateAlertStatus, deleteAlert, assignVolunteerToAlert, markAlertCompleted, createInterventionReport, findInterventionReportByAlertId, findAlertsByNeighborhoodId } from "../repositories/alerts.repository.ts";
 import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
 import { findAlertTypeById } from "../repositories/alert-types.repository.ts";
 import { findById as findUserById } from "../repositories/users.repository.ts";
+import { getNeighborhoods } from "./neighborhoods.controller.ts";
 
 
 
@@ -488,4 +489,46 @@ export const deleteAlertById = async (req: Request, res: Response) => {
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });
     }
+};
+
+
+// Gérer les alertes du quartier du super volontaire JavaFX
+export const getManagedAlerts = async (req: Request, res: Response) => {
+
+    try {
+
+        // Récupération de l'utilisateur connecté
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
+        // Trouver le quartier géré par ce super volontaire
+        const managedNeighborhood = await findNeighborhoodManagedBySuperVolunteer(connectedUser.id);
+
+        // Si aucun quartier géré
+        if(!managedNeighborhood)
+        {
+            return res.status(403).json({ message: "No neighborhood is managed by this super volunteer" });
+        }
+
+
+        // Récupérer les alertes de ce quartier
+        const alerts = await findAlertsByNeighborhoodId(managedNeighborhood.id);
+
+
+        const response = res.status(200).json({ alerts: alerts });
+
+
+        return response;
+
+    } catch (error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+    
 };

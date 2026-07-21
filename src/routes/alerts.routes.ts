@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById, assignVolunteer, completeAlert, getAlertReport } from "../controllers/alerts.controller.ts";
+import { createAlert, getAlerts, getAlertById, patchAlertStatus, deleteAlertById, assignVolunteer, completeAlert, getAlertReport, getManagedAlerts } from "../controllers/alerts.controller.ts";
 import { authenticate, requireModerator, requireVolunteer, requireRoles } from "../middlewares/auth.middleware.ts";
 
 
@@ -10,6 +10,9 @@ router.post("/", authenticate, createAlert);
 
 // Créer un handler pour les requêtes entrantes GET sur /alerts
 router.get("/", authenticate, getAlerts);
+
+// Liste des alertes du quartier géré par le super volontaire connecté (console JavaFX uniquement)
+router.get("/managed", authenticate, requireRoles("super_volontaire"), getManagedAlerts);
 
 // Créer un handler pour les requêtes entrantes GET sur /:id
 router.get("/:id", authenticate, getAlertById);
@@ -31,5 +34,7 @@ router.get("/:id/report", authenticate, getAlertReport);
 // Supprimer une alerte : modérateur (toujours) ou créateur de l'alerte (seulement si "nouvelle"),
 // autorisation fine vérifiée dans le contrôleur
 router.delete("/:id", authenticate, deleteAlertById);
+
+
 
 export default router;

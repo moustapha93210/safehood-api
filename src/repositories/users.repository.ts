@@ -128,3 +128,22 @@ export const updateUserRole = async (id: number, role: UserRole): Promise<User |
 
     return findById(id);
 };
+
+
+// Liste les volontaires (role = 'volontaire') d'un quartier donné.
+// SELECT explicite SANS le password : on ne renvoie jamais de hash au client.
+export const findVolunteersByNeighborhoodId = async (neighborhoodId: number): Promise<Omit<User, "password">[]> => {
+
+    const pool = getDB();
+
+    const selectResult = await pool.query<RowDataPacket[]>(
+        `SELECT id, email, username, role, neighborhoodId
+         FROM users
+         WHERE role = 'volontaire' AND neighborhoodId = ?`,
+        [neighborhoodId]
+    );
+
+    const rows = selectResult[0];
+
+    return rows as Omit<User, "password">[];
+};

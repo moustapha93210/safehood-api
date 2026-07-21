@@ -1,8 +1,8 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import { z } from "zod";
 import type { AuthRequest } from "../type.ts";
-import { findAll, findById, findByEmail, create, updateUser, type UpdateUserData, type CreateUserData } from "../repositories/users.repository.ts";
-import { findNeighborhoodById } from "../repositories/neighborhoods.repository.ts";
+import { findAll, findById, findByEmail, create, updateUser, findVolunteersByNeighborhoodId, type UpdateUserData, type CreateUserData } from "../repositories/users.repository.ts";
+import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
 import { updateProfileSchema, createUserByModeratorSchema } from "../schema/users.schema.ts";
 import argon2 from "argon2";
 
@@ -171,6 +171,41 @@ export const createUser = async (req: AuthRequest, res: Response) => {
         });
 
     } catch(error) {
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// Liste les volontaires du quartier géré par le super volontaire connecté.
+// Portée déduite du token (jamais d'un paramètre client) -> pas d'IDOR.
+export const getManagedVolunteers = async (req: Request, res: Response) => {
+
+    try {
+
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
+        const managedNeighborhood = await findNeighborhoodManagedBySuperVolunteer(connectedUser.id);
+
+        if(!managedNeighborhood)
+        {
+            return res.status(403).json({ message: "No neighborhood is managed by this super volunteer" });
+        }
+
+
+        const volunteers = await findVolunteersByNeighborhoodId(managedNeighborhood.id);
+
+
+        return res.status(200).json({ users: volunteers });
+
+    } catch (error) {
 
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });

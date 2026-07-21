@@ -63,7 +63,8 @@ INSERT INTO users (email, password, username, role, neighborhoodId) VALUES
                                                                         ('karim@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Karim Benali', 'habitant', 2),
                                                                         ('lucie@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Lucie Durand', 'habitant', 3),
                                                                         ('thomas@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Thomas Petit', 'habitant', 7),
-                                                                        ('yasmine@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Yasmine Cherif', 'volontaire', 1);
+                                                                        ('ahmed9@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Ahmed Toure', 'super_volontaire', 1),
+                                                                        ('jibril@safehood.fr', '$argon2id$v=19$m=65536,t=3,p=4$852wzVqLHty9ye8atGjbMg$dBbs3vrYNbIckaeFoNutRM/pOpvLzHthN8PixlW9+c0', 'Jirbil Laoufi', 'volontaire', 1);
 
 -- id 9-11 : volontaires supplémentaires (quartiers 2, 3, 4)
 INSERT INTO users (email, password, username, role, neighborhoodId) VALUES

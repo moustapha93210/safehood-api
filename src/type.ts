@@ -56,3 +56,9 @@ export type AuthRequest = Request & {
     role: UserRole;
   };
 };
+
+
+// Pour JavaFX
+export type AlertWithVolunteerName = Alert & {
+    assignedVolunteerName: string | null;
+};
