@@ -162,3 +162,15 @@ export const deleteUser = async (id: number): Promise<void> => {
 
     await pool.query<ResultSetHeader>("DELETE FROM users WHERE id = ?", [id]);
 };
+
+
+// JavaFX
+export const demoteVolunteerToResident = async (userId: number): Promise<void> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        "UPDATE users SET role = 'habitant' WHERE id = ?",
+        [userId]
+    );
+};

@@ -162,6 +162,22 @@ export const markAlertCompleted = async (id: number): Promise<Alert | null> => {
 };
 
 
+// JavaFX
+export const closeAlert = async (id: number): Promise<Alert | null> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        "UPDATE alerts SET status = 'cloturee' WHERE id = ?",
+        [id]
+    );
+
+    const updatedAlert = await findAlertById(id);
+
+    return updatedAlert;
+};
+
+
 export const deleteAlert = async (id: number): Promise<void> => {
 
     const pool = getDB();
@@ -243,4 +259,20 @@ export const findReportsByNeighborhoodId = async (neighborhoodId: number): Promi
     const rows = selectResult[0];
 
     return rows as { alertId: number; content: string }[];
+};
+
+
+// JavaFX
+// Désassigne les alertes EN COURS (proposee/assignee) d'un volontaire et les repasse en "nouvelle".
+// Les alertes terminees/cloturees/rejetees ne sont PAS touchées (historique préservé).
+export const unassignActiveAlertsFromVolunteer = async (volunteerId: number): Promise<void> => {
+
+    const pool = getDB();
+
+    await pool.query<ResultSetHeader>(
+        `UPDATE alerts
+         SET status = 'nouvelle', assignedVolunteerId = NULL
+         WHERE assignedVolunteerId = ? AND status IN ('proposee', 'assignee')`,
+        [volunteerId]
+    );
 };

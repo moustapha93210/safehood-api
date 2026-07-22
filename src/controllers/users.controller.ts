@@ -3,8 +3,14 @@ import { z } from "zod";
 import type { AuthRequest } from "../type.ts";
 import { findAll, findById, findByEmail, create, updateUser, deleteUser, findVolunteersByNeighborhoodId, type UpdateUserData, type CreateUserData } from "../repositories/users.repository.ts";
 import { findNeighborhoodById, findNeighborhoodManagedBySuperVolunteer } from "../repositories/neighborhoods.repository.ts";
-import { updateProfileSchema, createUserByModeratorSchema, updateUserByModeratorSchema } from "../schema/users.schema.ts";
+import { updateProfileSchema, createUserByModeratorSchema } from "../schema/users.schema.ts";
+import { demoteVolunteerToResident } from "../repositories/users.repository.ts";
 import argon2 from "argon2";
+import { unassignActiveAlertsFromVolunteer } from "../repositories/alerts.repository.ts";
+
+
+
+
 
 export const getUsers = async (req: AuthRequest, res: Response) => {
     try {
@@ -228,7 +234,7 @@ export const updateUserByModerator = async (req: Request, res: Response) => {
         }
 
 
-        const resultUpdate = updateUserByModeratorSchema.safeParse(req.body);
+        const resultUpdate = createUserByModeratorSchema.safeParse(req.body);
 
         if(!resultUpdate.success)
         {
@@ -342,6 +348,81 @@ export const deleteUserByModerator = async (req: Request, res: Response) => {
                 message: "Cannot delete this user: they still have linked data (alerts created, reports, etc.)"
             });
         }
+
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+// JavaFX
+export const demoteVolunteer = async (req: Request, res: Response) => {
+
+    try {
+
+        // Validation de l'id de l'URL
+        const idRecuperated = req.params.id;
+        const targetUserId = Number(idRecuperated);
+
+        if(Number.isNaN(targetUserId) || !Number.isInteger(targetUserId) || targetUserId < 1)
+        {
+            return res.status(400).json({ message: "Invalid user id" });
+        }
+
+
+        // Récupération de l'utilisateur connecté
+        const connectedUser = (req as AuthRequest).user;
+
+        if(!connectedUser)
+        {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+
+        // Trouver le quartier géré par ce super volontaire
+        const managedNeighborhood = await findNeighborhoodManagedBySuperVolunteer(connectedUser.id);
+
+        if(!managedNeighborhood)
+        {
+            return res.status(403).json({ message: "No neighborhood is managed by this super volunteer" });
+        }
+
+
+        // Vérifier que la cible existe
+        const targetUser = await findById(targetUserId);
+
+        if(!targetUser)
+        {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+
+        // La cible doit être un volontaire (on ne rétrograde pas un modérateur ou un super volontaire)
+        if(targetUser.role !== "volontaire")
+        {
+            return res.status(400).json({ message: "Target user is not a volunteer" });
+        }
+
+
+        // La cible doit appartenir au quartier géré (anti-IDOR)
+        if(targetUser.neighborhoodId !== managedNeighborhood.id)
+        {
+            return res.status(403).json({ message: "This volunteer is not part of your managed neighborhood" });
+        }
+
+
+        // Désassigner ses alertes en cours AVANT de le rétrograder
+        // (il ne peut plus intervenir, donc ses alertes actives repartent en "nouvelle")
+        await unassignActiveAlertsFromVolunteer(targetUserId);
+
+
+        // Rétrogradation
+        await demoteVolunteerToResident(targetUserId);
+
+
+        return res.status(200).json({ message: "Volunteer demoted to resident" });
+
+    } catch (error) {
 
         console.error(error);
         return res.status(500).json({ message: "Internal server error" });

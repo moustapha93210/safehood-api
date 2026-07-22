@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getUsers, updateProfile, createUser, getManagedVolunteers, updateUserByModerator, deleteUserByModerator } from "../controllers/users.controller.ts";
+import { getUsers, updateProfile, createUser, getManagedVolunteers, updateUserByModerator, deleteUserByModerator, demoteVolunteer } from "../controllers/users.controller.ts";
 import { authenticate, requireModerator, requireRoles } from "../middlewares/auth.middleware.ts";
 
 const router = Router();
@@ -25,5 +25,9 @@ router.patch("/:id", authenticate, requireModerator, updateUserByModerator);
 
 // Suppression d'un user par un modérateur
 router.delete("/:id", authenticate, requireModerator, deleteUserByModerator);
+
+// Rétrograder un volontaire de mon quartier en habitant (console super volontaire)
+router.patch("/:id/demote", authenticate, requireRoles("super_volontaire"), demoteVolunteer);
+
 
 export default router;
